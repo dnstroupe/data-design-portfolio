@@ -6,7 +6,7 @@ from urllib.parse import urlsplit
 ROOT = Path(__file__).resolve().parent
 class Page(HTMLParser):
     def __init__(self, text):
-        super().__init__(); self.ids=set(); self.duplicate_ids=set(); self.links=[]; self.h1=0; self.main=0; self.lang=False; self.viewport=False
+        super().__init__(); self.ids=set(); self.duplicate_ids=set(); self.links=[]; self.images=[]; self.h1=0; self.main=0; self.lang=False; self.viewport=False
         self.feed(text)
     def handle_starttag(self, tag, attrs):
         a=dict(attrs)
@@ -15,6 +15,7 @@ class Page(HTMLParser):
                 self.duplicate_ids.add(a['id'])
             self.ids.add(a['id'])
         if tag=='a': self.links.append(a.get('href',''))
+        if tag == 'img': self.images.append(a.get('src', ''))
         if tag=='h1': self.h1+=1
         if tag=='main': self.main+=1
         if tag=='html': self.lang=bool(a.get('lang'))
@@ -25,6 +26,10 @@ for name,page in pages.items():
     for duplicate in sorted(page.duplicate_ids):
         errors.append(f'{name}: duplicate id {duplicate}')
     if not(page.h1==1 and page.main==1 and page.lang and page.viewport): errors.append(f'{name}: page structure')
+    for src in page.images:
+        image = urlsplit(src)
+        if not image.scheme and not image.netloc and not (ROOT / image.path).is_file():
+            errors.append(f'{name}: missing image {src}')
     for href in page.links:
         u=urlsplit(href)
         if u.scheme or u.netloc: continue
