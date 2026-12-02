@@ -7,6 +7,7 @@ ROOT = Path(__file__).resolve().parent
 class Page(HTMLParser):
     def __init__(self, text):
         super().__init__(); self.ids=set(); self.duplicate_ids=set(); self.links=[]; self.images=[]; self.h1=0; self.main=0; self.lang=False; self.viewport=False
+        self.aria_references = []
         self.feed(text)
     def handle_starttag(self, tag, attrs):
         a=dict(attrs)
@@ -14,6 +15,9 @@ class Page(HTMLParser):
             if a['id'] in self.ids:
                 self.duplicate_ids.add(a['id'])
             self.ids.add(a['id'])
+        for attribute in ("aria-labelledby", "aria-describedby"):
+            for target in a.get(attribute, "").split():
+                self.aria_references.append((attribute, target))
         if tag=='a': self.links.append(a.get('href',''))
         if tag == 'img': self.images.append(a.get('src', ''))
         if tag=='h1': self.h1+=1
@@ -23,6 +27,9 @@ class Page(HTMLParser):
 pages={p.name:Page(p.read_text()) for p in ROOT.glob('*.html')}
 errors=[]
 for name,page in pages.items():
+    for attribute, target in page.aria_references:
+        if target not in page.ids:
+            errors.append(f"{name}: {attribute} references missing id {target}")
     for duplicate in sorted(page.duplicate_ids):
         errors.append(f'{name}: duplicate id {duplicate}')
     if not(page.h1==1 and page.main==1 and page.lang and page.viewport): errors.append(f'{name}: page structure')
