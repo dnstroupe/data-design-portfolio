@@ -1,0 +1,109 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>After the Search · Case study · David Stroupe</title><meta name="description" content="A PostgreSQL audit and dashboard that follow employees from search to article to ticket, to show where knowledge-base self-service breaks."><meta name="theme-color" content="#f6f3ed"><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="icon" href="favicon.png" type="image/png" sizes="32x32"><link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="preload" href="fonts/newsreader-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="preload" href="fonts/public-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="style.css"><meta property="og:type" content="website"><meta property="og:title" content="After the Search · Case study · David Stroupe"><meta property="og:description" content="A PostgreSQL audit and dashboard that follow employees from search to article to ticket, to show where knowledge-base self-service breaks."><meta property="og:url" content="https://dnstroupe.github.io/data-design-portfolio/after-the-search.html"><meta property="og:image" content="https://dnstroupe.github.io/data-design-portfolio/og-image.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="David Stroupe: dashboards that show what the numbers leave out."><meta name="twitter:card" content="summary_large_image"><link rel="canonical" href="https://dnstroupe.github.io/data-design-portfolio/after-the-search.html"></head><body><a class="skip" href="#main">Skip to content</a><div class="wrap"><header class="site-header"><a class="brand" href="index.html"><strong>David Stroupe</strong><span>Data visualization · UX</span></a><nav class="site-nav" aria-label="Main"><a href="index.html#work">Work</a><a href="about.html">About</a><a href="david-stroupe-resume.pdf">Résumé (PDF)</a><a href="#contact">Contact</a></nav></header></div><main id="main" tabindex="-1"><div class="wrap">
+<div class="case-intro">
+<a class="back" href="index.html#after-the-search"><span aria-hidden="true">←&nbsp;</span>Back to work</a>
+<p class="label">Case study · Knowledge-base audit · 2026</p>
+<h1>After the Search</h1>
+<p class="subhead">A page-view report called it self-service. The search log disagreed.</p>
+<p class="lead">On January 7, two employees searched for “change bank details.” The knowledge base had the right article, a direct deposit guide, but search returned nothing. One tried “direct deposit” six minutes later and found it. The other filed a ticket 30 minutes later.</p>
+<p>I built a PostgreSQL audit and an interactive dashboard that follow each employee from search to article to ticket, so a knowledge-base owner can see where self-service actually breaks.</p>
+<dl class="evidence" aria-label="What is real in this project"><div><dt>Study</dt><dd>independent, by David Stroupe</dd></div><div><dt>Data</dt><dd>synthetic, 10 journeys, 3 employees</dd></div><div><dt>Window</dt><dd>January 6–9, 2026</dd></div><div><dt>People tested</dt><dd>not yet</dd></div></dl>
+<div class="actions"><a class="button" href="https://dnstroupe.github.io/kb-journey-audit/dashboard/">Open the dashboard<span class="arrow" aria-hidden="true">↗</span></a><a href="https://github.com/dnstroupe/kb-journey-audit">SQL and methodology<span class="arrow" aria-hidden="true">↗</span></a><a href="https://www.figma.com/design/G8U6Lcc9NBEJp7df19JyPW/?node-id=5-110">Figma design<span class="arrow" aria-hidden="true">↗</span></a></div>
+</div>
+
+<figure class="annotated" aria-labelledby="case-tj-cap">
+<div class="frame audit">
+<p class="frame-title">Two journeys, same phrase.</p>
+<p class="frame-note">Two different employees searched an hour apart on January 7. These timelines illustrate their next steps. This was not a controlled test.</p>
+<div class="journeys">
+<section class="journey" aria-label="Finance employee, January 7">
+<p class="j-head">Finance · 2026-01-07 · pay</p>
+<ol class="events">
+<li><span class="mark" aria-hidden="true">1</span><span><time>09:00 UTC</time>Searched “change bank details” · <span class="zero">0 results</span></span></li>
+<li><span class="mark" aria-hidden="true">2</span><span><time>09:06 UTC</time>Searched “direct deposit” · 2 results<span class="gap">+6 min since previous event</span></span></li>
+<li><span class="dot" aria-hidden="true"></span><span><time>09:07 UTC</time>Opened article · 52 seconds on page<span class="gap">+1 min since previous event</span></span></li>
+</ol>
+<p class="j-foot">No same-topic ticket matched within four hours.</p>
+</section>
+<section class="journey" aria-label="Operations employee, January 7">
+<p class="j-head">Operations · 2026-01-07 · pay</p>
+<ol class="events">
+<li><span class="mark" aria-hidden="true">1</span><span><time>10:00 UTC</time>Searched “change bank details” · <span class="zero">0 results</span><span class="match">Matched touch for ticket #23 · four-hour window</span></span></li>
+<li><span class="mark" aria-hidden="true">3</span><span><time>10:30 UTC</time>Filed a ticket #23<span class="gap">+30 min since previous event</span></span></li>
+</ol>
+</section>
+</div>
+</div>
+<ol class="notes">
+<li>Both employees typed “change bank details.” The knowledge base had a direct deposit article, but search returned nothing.</li>
+<li>The Finance employee tried “direct deposit” six minutes later and opened the article. A page-view report counts that as self-service working.</li>
+<li>The Operations employee filed ticket #23 thirty minutes after the empty search. Same need, same words, a different outcome.</li>
+</ol>
+<figcaption id="case-tj-cap">Redrawn from the After the Search dashboard’s comparison view. Synthetic data: 10 journeys from 3 fictional employees.</figcaption>
+</figure>
+
+<div class="case-layout">
+<article class="prose">
+<h2>Four questions for the knowledge-base owner</h2>
+<p>I started from decisions the owner could make, then chose the unit each question needs.</p>
+<div class="table-scroll"><table>
+<thead><tr><th scope="col">Question</th><th scope="col">Unit</th><th scope="col">Decision it supports</th></tr></thead>
+<tbody>
+<tr><td>How often does a viewed journey lead to a same-topic ticket within four hours?</td><td>One employee–topic journey</td><td>Find where apparent self-service deserves a closer look.</td></tr>
+<tr><td>Which exact phrases return nothing, and does the next search recover?</td><td>One zero-result search</td><td>Add a synonym, change a title, or investigate a real content gap.</td></tr>
+<tr><td>Which articles and age groups concentrate post-view tickets?</td><td>One viewed journey, assigned to its last viewed article</td><td>Choose articles for a content review.</td></tr>
+<tr><td>When employees leave without opening an article, did search return nothing or did they pass over the results?</td><td>One no-view journey</td><td>Decide whether to investigate retrieval, result labels, or something outside the knowledge base.</td></tr>
+</tbody></table></div>
+
+<h2>How a journey is counted</h2>
+<p>A page view is the wrong unit: one person’s attempt to solve one problem can include several searches and clicks. So the audit counts journeys.</p>
+<ul>
+<li>A journey starts with a search, for one employee and one topic. A gap over 30 minutes, or a ticket between searches, starts a new journey.</li>
+<li>A ticket is matched to the most recent same-topic search or view by that employee within four hours, including the boundary. A journey can count as escalated only once.</li>
+<li>Attribution finishes before filtering, and a journey is included only after four hours of follow-up.</li>
+<li>Boundary checks are built in: a ticket filed exactly four hours after a view counts; one filed four hours and five minutes later does not.</li>
+</ul>
+<p class="callout"><strong>The metric is a proxy, and the dashboard says so.</strong> “Ticket after view” divides journeys with a same-topic ticket within four hours of a view by all viewed journeys. No ticket means no ticket was observed in that window, not that the problem was solved.</p>
+
+<h2>What the audit found</h2>
+<ol class="funnel" aria-label="Journey funnel">
+<li><span>Searched</span><span class="bar" style="width:100%"></span><b>10</b></li>
+<li><span>Had results</span><span class="bar" style="width:90%"></span><b>9</b></li>
+<li><span>Opened an article</span><span class="bar" style="width:80%"></span><b>8</b></li>
+<li><span>Filed a ticket after viewing</span><span class="bar alert" style="width:20%"></span><b>2</b></li>
+</ol>
+<p><strong>VPN recovery.</strong> The older VPN article had 2 tickets across 4 viewed journeys. The newer direct deposit article had 0 of 3, and the badge article 0 of 1. With only one old article in the sample, age, topic, and article can’t be separated. It shows a cluster, not a trend.</p>
+<p><strong>Payroll vocabulary.</strong> “Change bank details” returned zero results twice. One employee recovered with “direct deposit”; the other filed an HR ticket. The right article already existed. It just didn’t answer to the employees’ words.</p>
+<p>Three of the five tickets matched knowledge-base journeys: two after article views and one after an empty search.</p>
+
+<h2>Design decisions in the dashboard</h2>
+<ul>
+<li><strong>Every number opens its evidence.</strong> Each KPI card opens the event histories behind it, so a percentage from 10 journeys never stands alone.</li>
+<li><strong>Escalation sits apart from the funnel.</strong> Searches, results, and article openings form the funnel. Escalation uses a different denominator, journeys that opened an article, so it is shown separately.</li>
+<li><strong>The explorer starts from outcomes.</strong> Ribbon widths are counts, and each outcome opens the timelines behind it.</li>
+<li><strong>Empty selections explain themselves.</strong> Filtering out payroll keeps its card in place and says why it is empty.</li>
+<li><strong>Timelines adapt.</strong> The two January 7 journeys sit side by side on desktop and stack on a phone.</li>
+</ul>
+
+<h2>What I’d change first</h2>
+<p><strong>Review the VPN recovery steps.</strong> Check the current sign-in flow with IT, reproduce the timeout, and put the first recovery action near the top, with a clear point to contact support.</p>
+<p><strong>Fix payroll search vocabulary.</strong> Someone searching “change bank details” should see “Change your direct deposit,” with the familiar phrase in the result preview.</p>
+
+<h2>How I’d measure the fix</h2>
+<p>Log the content version and release date, then compare equivalent weeks by topic and department, reporting counts alongside rates. Watch zero-result searches for the payroll phrase, successful rephrasings, and same-topic tickets per VPN view.</p>
+<p>A lower ticket count means little if the fix made help harder to find. So the plan includes a task check: ask employees to find the instructions and complete a direct-deposit change in a test environment.</p>
+
+<h2>Limits</h2>
+<ul>
+<li>The data is synthetic: 25 rows across four tables, with no employer data.</li>
+<li>Ten journeys can show a pattern worth checking, not a rate to report.</li>
+<li>No employees have been observed yet. The task check above is the next step, not a finding.</li>
+</ul>
+</article>
+<aside aria-label="Project details"><dl class="facts">
+<div><dt>Project</dt><dd>Independent study by David Stroupe</dd></div>
+<div><dt>Built with</dt><dd>PostgreSQL, Figma, HTML, CSS, JavaScript</dd></div>
+<div><dt>Verification</dt><dd>CI reruns the SQL and checks the published data against the export. Browser tests cover KPIs, drilldowns, filters, and keyboard focus.</dd></div>
+<div><dt>Explore</dt><dd><a href="https://dnstroupe.github.io/kb-journey-audit/dashboard/">Dashboard<span class="arrow" aria-hidden="true">↗</span></a><br><a href="https://www.figma.com/proto/G8U6Lcc9NBEJp7df19JyPW/After-the-Search?node-id=5-110&amp;starting-point-node-id=5%3A110">Payroll comparison prototype<span class="arrow" aria-hidden="true">↗</span></a><br><a href="https://github.com/dnstroupe/kb-journey-audit">Repository and README<span class="arrow" aria-hidden="true">↗</span></a></dd></div>
+</dl></aside>
+</div>
+</div></main><section class="contact" id="contact" aria-labelledby="contact-title"><div class="wrap"><p class="label">Contact</p><h2 id="contact-title">Let’s talk about the work your team needs.</h2><p>I’m glad to talk about data visualization, dashboard design, and UX for operational and enterprise tools. Email is the fastest way to reach me.</p><div class="actions"><a class="button" href="mailto:d.n.stroupe@gmail.com">Email d.n.stroupe@gmail.com</a><a href="https://www.linkedin.com/in/david-stroupe/">LinkedIn<span class="arrow" aria-hidden="true">↗</span></a><a href="david-stroupe-resume.pdf">Résumé (PDF)</a></div><footer class="site-footer"><span>David Stroupe · Baltimore, Maryland</span><span><a href="accessibility.html">Accessibility</a> · <a href="https://github.com/dnstroupe/data-design-portfolio">Site source on GitHub</a></span></footer></div></section></body></html>

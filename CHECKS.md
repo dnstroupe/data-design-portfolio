@@ -1,33 +1,21 @@
 # What was checked
 
-Checked on November 11, 2026.
+Checked on December 5, 2026, after the redesign.
 
-## Automated checks
+## Automated
 
-`python3 check_site.py` passed for all seven pages. It checks internal file links, section links, one main heading and main landmark per page, language and viewport settings, and seven text and background color combinations. The tested color pairs were above 4.5:1.
+`python3 check_site.py` passed for all nine pages: internal links and anchors, images, one `h1` and one `main` per page, language and viewport, heading order, favicon and link-preview tags, 21 text and background color pairs at 4.5:1 or better, and guards against publishing a phone number, clearance details, or third-party character names.
 
-These checks do not inspect every CSS state or prove accessibility conformance.
+## In a browser (headless Chrome, rendered locally)
 
-## Browser review
+- No horizontal page overflow on any of the nine pages at 320, 375, 768, 834, 1024, and 1440 CSS pixels. The old 720–885 px overflow in the professional cards is gone.
+- Rendered text contrast measured on seven pages at 1440 and 375 px: no text below 4.5:1 (3:1 for large text).
+- Heading levels never skip on any page.
+- Self-hosted fonts load on every page.
+- Keyboard: the skip link appears first, then the header links and calls to action in reading order, each with a visible 3 px focus outline.
+- Standalone links are at least 24 px tall.
+- On phones, Stillroom shows its phone screenshot instead of a shrunken desktop one, and the After the Search comparison is real text that reflows.
 
-* Opened the homepage in Chrome at desktop size and reviewed the layout.
-* Reviewed the homepage at a 390 by 844 viewport.
-* Followed the operational dashboard case study link and reviewed that page at the same phone viewport.
-* Confirmed that those two pages had no horizontal document overflow at that size.
-* Confirmed that the current role case study includes the data review, build decisions, AIP work, accessibility limits, and user feedback.
+## Not checked yet
 
-## Content and source review
-
-The case studies use the supplied resume and role interview. The current role section comes from the interview. The interface illustrations are clearly labeled as fictional, and the site does not include customer application code or screenshots.
-
-The site uses local HTML and CSS, system fonts, and ordinary links. It does not collect contact details, load analytics, or require API credentials.
-
-## Still open
-
-Full keyboard testing, screen reader testing, zoom checks, multiple browser testing, and real device checks remain. No formal Section 508 conformance claim is made. The next steps are in ACCESSIBILITY.md and ROADMAP.md.
-
-## November 11 review update
-
-The Work link now reaches the working independent project. A redundant illustration was removed and professional summaries are labeled separately. Role and core tools appear near the top; each professional page now identifies its specific contribution. The seven page link, structure, and selected contrast checks passed again. A 320 CSS pixel viewport check showed no horizontal page overflow on the home page. This is not actual device, zoom, or screen reader testing.
-
-The broader review and remaining work are documented in the [dashboard readiness review](https://github.com/dnstroupe/operations-overview/blob/main/AUDIT.md).
+Screen readers, real phones and tablets, Safari and Firefox, browser zoom at 200 and 400 percent, and a visitor's first impression. See [ACCESSIBILITY.md](ACCESSIBILITY.md) and [ROADMAP.md](ROADMAP.md).
