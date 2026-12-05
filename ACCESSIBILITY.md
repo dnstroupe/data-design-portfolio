@@ -8,10 +8,10 @@ I want the site to work for people who navigate and read in different ways. Thes
 * One main heading per page, with headings for the sections below it.
 * Header, navigation, main content, and footer landmarks.
 * A skip link and visible focus styles for keyboard navigation.
-* Text labels alongside the interface illustrations, so color is not the only way information is communicated.
+* Text labels alongside the interface illustrations, so color is not the only way information is communicated. Annotated figures repeat every note as a numbered list.
 * A single column layout on smaller screens. Supporting panels remain available on phones.
 * Reduced motion support for smooth scrolling.
-* System fonts, with no external font download.
+* Self-hosted fonts with `font-display: swap`, so text shows immediately and no outside font service is contacted.
 
 ## Checks
 
@@ -30,10 +30,10 @@ A passing script is only a starting point. It cannot tell us whether the reading
 
 The accessibility work described in the operational dashboard case study is separate from testing this website. That work covered keyboard navigation, focus order, contrast, hover feedback, and tooltips. It did not include a formal accessibility review or confirmed screen reader testing.
 
-If something on the site gets in your way, [contact me on LinkedIn](https://www.linkedin.com/in/david-stroupe/) with the page and what happened.
+If something on the site gets in your way, email [d.n.stroupe@gmail.com](mailto:d.n.stroupe@gmail.com) with the page and what happened.
 
 ## Current target
 
-The target is WCAG 2.2 AA. This does not establish conformance with WCAG or Section 508. A 320 CSS pixel home page check passed without horizontal page overflow after the November 11 changes. Navigation links now have a minimum height of 44 pixels as a design choice. Screen reader, text spacing, actual zoom, broader keyboard, and additional browser checks remain.
+The target is WCAG 2.2 AA. This does not establish conformance with WCAG or Section 508. After the December 5 redesign, all nine pages passed overflow checks from 320 to 1440 CSS pixels and a rendered contrast check (see CHECKS.md). Navigation links now have a minimum height of 44 pixels as a design choice. Screen reader, text spacing, actual zoom, broader keyboard, and additional browser checks remain.
 
 The skip link destination now explicitly accepts focus. Added forced color focus and control borders, text wrapping safeguards, and scroll margins. These are implementation improvements, not a conformance claim. Future government focused projects follow the [accessibility baseline](https://github.com/dnstroupe/operations-overview/blob/main/ACCESSIBILITY-STANDARD.md).
