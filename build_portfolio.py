@@ -532,9 +532,9 @@ principle = f"""
 """
 
 home = hero + '<div id="work">' + after_the_search + operational + stillroom + open_source + earlier + "</div>" + principle
-page("index.html", "David Stroupe · Data visualization and UX",
-     "David Stroupe designs dashboards that show what the numbers leave out. Data visualization analyst and U.S. Navy veteran in Baltimore.",
-     home, current="Work")
+# index.html is now written by hand (December 2026 redesign: live search panel, Encode Sans,
+# its own inline styles). Edit index.html directly; this script no longer overwrites it.
+# The old generated home page is kept in `home` above for reference.
 
 
 # ---------------------------------------------------------------- After the Search case study
